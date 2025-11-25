@@ -1,0 +1,125 @@
+<ng-container *ngIf="cartState$ | async as cartState">
+  <section class="page-header">
+    <h2>Pago</h2>
+    <p>Ingresa los datos de tu tarjeta para completar la compra.</p>
+  </section>
+
+  <section class="payment-layout">
+    <!-- Tarjeta / formulario -->
+    <article class="payment-card">
+      <header class="payment-card__header">
+        <h3>Datos de la tarjeta</h3>
+        <p class="payment-card__hint">
+          Esta pantalla es solo una simulación, no se enviarán datos reales.
+        </p>
+      </header>
+
+      <form [formGroup]="form" (ngSubmit)="onPay()" class="payment-form">
+        <div class="form-row">
+          <label for="cardName">Nombre en la tarjeta</label>
+          <input
+            id="cardName"
+            type="text"
+            formControlName="cardName"
+            placeholder="Ej: Juan Pérez"
+          />
+        </div>
+
+        <div class="form-row">
+          <label for="cardNumber">Número de tarjeta</label>
+          <input
+            id="cardNumber"
+            type="text"
+            formControlName="cardNumber"
+            placeholder="XXXX XXXX XXXX XXXX"
+          />
+        </div>
+
+        <div class="form-row form-row--inline">
+          <div>
+            <label for="expMonth">Mes</label>
+            <input
+              id="expMonth"
+              type="text"
+              formControlName="expMonth"
+              placeholder="MM"
+            />
+          </div>
+          <div>
+            <label for="expYear">Año</label>
+            <input
+              id="expYear"
+              type="text"
+              formControlName="expYear"
+              placeholder="YY"
+            />
+          </div>
+          <div>
+            <label for="cvv">CVV</label>
+            <input
+              id="cvv"
+              type="password"
+              formControlName="cvv"
+              placeholder="***"
+            />
+          </div>
+        </div>
+
+        <ng-container *ngIf="paymentState$ | async as state">
+          <p class="payment-error" *ngIf="state.error">
+            {{ state.error }}
+          </p>
+
+          <div class="payment-actions">
+            <button
+              type="button"
+              class="btn-secondary"
+              (click)="onCancel()"
+              [disabled]="state.paying"
+            >
+              Cancelar
+            </button>
+
+            <button
+              type="submit"
+              class="btn-primary"
+              [disabled]="state.paying"
+            >
+              <span *ngIf="!state.paying">Pagar ahora</span>
+              <span *ngIf="state.paying">Procesando pago...</span>
+            </button>
+          </div>
+        </ng-container>
+      </form>
+    </article>
+
+    <!-- Resumen a la derecha -->
+    <aside class="payment-summary" *ngIf="cartState.cart">
+      <h3>Resumen</h3>
+      <ul>
+        <li *ngFor="let item of cartState.cart.items">
+          <div class="summary-item">
+            <span class="summary-item__name">
+              {{ item.name }}
+              <small>x{{ item.quantity }}</small>
+            </span>
+            <span class="summary-item__subtotal">
+              {{
+                item.subtotal | currency : 'USD' : 'symbol' : '1.2-2'
+              }}
+            </span>
+          </div>
+        </li>
+      </ul>
+
+      <div class="summary-total">
+        <span>Total</span>
+        <strong>
+          {{
+            cartState.cart.total | currency : 'USD' : 'symbol' : '1.2-2'
+          }}
+        </strong>
+      </div>
+    </aside>
+  </section>
+</ng-container>

@@ -14,14 +14,14 @@ import { CartState } from '../../store/cart-store.service';
 export class CheckoutComponent implements OnInit {
   cartState$!: Observable<CartState>;
 
-  constructor(public vm: CheckoutViewModel) {}
+  constructor(private vm: CheckoutViewModel) {}
 
   ngOnInit(): void {
     this.cartState$ = this.vm.cartState$;
     this.vm.init();
   }
 
-  onCheckout(): void {
-    this.vm.checkout();
+  onGoToPayment(): void {
+    this.vm.goToPayment();
   }
 }

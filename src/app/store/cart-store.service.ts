@@ -113,4 +113,10 @@ export class CartStoreService {
       },
     });
   }
+
+  clear(): void {
+    // Resetea el estado del carrito al estado inicial
+    this.cartStateSubject.next(this.initialState);
+  }
+
 }
