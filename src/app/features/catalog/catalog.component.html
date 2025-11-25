@@ -1,0 +1,94 @@
+<section class="catalog-container">
+  <header class="catalog-header">
+    <div>
+      <h2>Catálogo de productos</h2>
+
+      <p class="catalog-subtitle" *ngIf="!loading && !error && products.length > 0">
+        Mostrando <strong>{{ products.length }}</strong>
+        {{ products.length === 1 ? 'producto disponible' : 'productos disponibles' }}.
+      </p>
+
+      <p
+        class="catalog-subtitle"
+        *ngIf="!loading && !error && products.length === 0"
+      >
+        No hay productos disponibles en este momento.
+      </p>
+    </div>
+
+    <div class="catalog-status" *ngIf="loading">
+      <span class="badge badge-loading"></span>
+      <span>Cargando productos...</span>
+    </div>
+
+    <div class="catalog-status catalog-status--error" *ngIf="!loading && error">
+      <span class="badge badge-error"></span>
+      <span>{{ error }}</span>
+    </div>
+  </header>
+
+  <!-- LISTA DE PRODUCTOS -->
+  <div
+    class="catalog-grid"
+    *ngIf="!loading && !error && products.length > 0"
+  >
+    <article class="product-card" *ngFor="let product of products">
+      <header class="product-header">
+        <h3>{{ product.name }}</h3>
+        <span class="product-badge">
+          {{ product.category || 'Sin categoría' }}
+        </span>
+      </header>
+
+      <p class="product-description" *ngIf="product.description">
+        {{ product.description }}
+      </p>
+
+      <dl class="product-details">
+        <div class="detail-row">
+          <dt>Proveedor</dt>
+          <dd>{{ product.providerId }}</dd>
+        </div>
+        <div class="detail-row">
+          <dt>Stock</dt>
+          <dd>
+            <span
+              class="stock-pill"
+              [class.stock-low]="product.stock <= 5"
+            >
+              {{ product.stock }} unidades
+            </span>
+          </dd>
+        </div>
+        <div class="detail-row">
+          <dt>Precio</dt>
+          <dd class="price">
+            {{ product.price | currency: 'USD':'symbol':'1.2-2' }}
+          </dd>
+        </div>
+      </dl>
+
+      <footer class="product-footer">
+        <button
+          type="button"
+          class="btn-primary"
+          (click)="onAddToCart(product)"
+        >
+          Agregar al carrito
+        </button>
+      </footer>
+    </article>
+  </div>
+
+  <!-- SIN PRODUCTOS -->
+  <div
+    class="catalog-empty"
+    *ngIf="!loading && !error && products.length === 0"
+  >
+    <p>No hay productos disponibles.</p>
+    <p class="catalog-empty-hint">
+      Intenta de nuevo más tarde o verifica que los proveedores estén
+      sincronizados.
+    </p>
+  </div>
+</section>

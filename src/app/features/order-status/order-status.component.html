@@ -1,0 +1,153 @@
+<section class="order-status-container" *ngIf="orderState$ | async as state">
+  <header class="order-status-header">
+    <div>
+      <h2 *ngIf="state.order; else genericTitle">
+        Orden #{{ state.order.orderId }}
+      </h2>
+      <ng-template #genericTitle>
+        <h2>Detalle de orden</h2>
+      </ng-template>
+
+      <p
+        class="order-status-subtitle"
+        *ngIf="state.order && !state.loading && !state.error"
+      >
+        Consulta el estado, los items y el timeline SAGA de esta orden.
+      </p>
+    </div>
+
+    <!-- Loading -->
+    <div class="order-status-pill" *ngIf="state.loading">
+      <span class="badge badge-loading"></span>
+      <span>Cargando estado de la orden...</span>
+    </div>
+
+    <!-- Error -->
+    <div
+      class="order-status-pill order-status-pill--error"
+      *ngIf="!state.loading && state.error"
+    >
+      <span class="badge badge-error"></span>
+      <span>{{ state.error }}</span>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <div class="order-status-body" *ngIf="!state.loading && !state.error">
+    <!-- Sin orden -->
+    <div class="order-empty" *ngIf="!state.order">
+      <p>No se encontró información para esta orden.</p>
+      <p class="order-empty-hint">
+        Verifica el identificador de la orden o intenta nuevamente más tarde.
+      </p>
+    </div>
+
+    <!-- Con orden -->
+    <ng-container *ngIf="state.order">
+      <!-- Resumen -->
+      <section class="order-card">
+        <header class="order-card-header">
+          <div class="order-status-tags">
+            <span class="status-chip">
+              Estado: <strong>{{ state.order.status }}</strong>
+            </span>
+            <span class="status-chip status-chip--secondary">
+              Fulfillment:
+              <strong>{{ state.order.fulfillmentStatus || 'N/A' }}</strong>
+            </span>
+          </div>
+        </header>
+
+        <div class="order-summary-grid">
+          <div class="summary-item">
+            <div class="summary-label">Total</div>
+            <div class="summary-value">
+              {{ state.order.totalAmount | currency: 'USD':'symbol':'1.2-2' }}
+            </div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-label">Método de pago</div>
+            <div class="summary-value">
+              {{ state.order.paymentMethod || 'No especificado' }}
+            </div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-label">Saga ID</div>
+            <div class="summary-value mono">
+              {{ state.order.sagaId || 'N/A' }}
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="order-error-box"
+          *ngIf="state.order.errorMessage && state.order.errorMessage !== ''"
+        >
+          <strong>Error:</strong> {{ state.order.errorMessage }}
+        </div>
+
+        <!-- Items -->
+        <section class="order-items">
+          <h3>Items de la orden</h3>
+          <ul class="order-items-list">
+            <li *ngFor="let item of state.order.items">
+              <div class="item-main">
+                <span class="item-name">{{ item.name }}</span>
+                <span class="item-meta">
+                  x{{ item.quantity }} ·
+                  {{ item.price | currency: 'USD':'symbol':'1.2-2' }} c/u
+                </span>
+              </div>
+              <div class="item-total">
+                {{ item.subtotal | currency: 'USD':'symbol':'1.2-2' }}
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <!-- Acciones -->
+        <footer class="order-actions">
+          <button
+            type="button"
+            class="btn-secondary"
+            (click)="onCancelOrder()"
+          >
+            Cancelar orden (si está pendiente)
+          </button>
+          <button
+            type="button"
+            class="btn-danger"
+            (click)="onRefundOrder()"
+          >
+            Solicitar reembolso
+          </button>
+        </footer>
+      </section>
+
+      <!-- Timeline SAGA -->
+      <section class="order-card order-timeline" *ngIf="state.audit">
+        <header class="order-card-header">
+          <h3>Timeline SAGA</h3>
+          <p class="timeline-subtitle">
+            Eventos registrados para el flujo distribuido de esta orden.
+          </p>
+        </header>
+
+        <ul class="timeline-list">
+          <li *ngFor="let ev of state.audit.timeline">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <div class="timeline-header">
+                <span class="timeline-event">{{ ev.event }}</span>
+                <span class="timeline-date">
+                  {{ ev.timestamp | date: 'short' }}
+                </span>
+              </div>
+              <p class="timeline-details">{{ ev.details }}</p>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </ng-container>
+  </div>
+</section>

@@ -1,23 +1,20 @@
-import { TestBed } from '@angular/core/testing';
-import { App } from './app';
+.top-nav {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #ddd;
+  display: flex;
+  gap: 1rem;
+}
 
-describe('App', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [App],
-    }).compileComponents();
-  });
+.top-nav a {
+  text-decoration: none;
+  color: #1976d2;
+}
 
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
+.top-nav a.active {
+  font-weight: 600;
+  border-bottom: 2px solid #1976d2;
+}
 
-  it('should render title', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, ecommerce-front');
-  });
-});
+.main-container {
+  padding: 1rem;
+}

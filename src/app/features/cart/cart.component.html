@@ -1,0 +1,117 @@
+<section class="cart-container" *ngIf="cartState$ | async as state">
+  <header class="cart-header">
+    <div>
+      <h2>Carrito de compras</h2>
+      <p class="cart-subtitle" *ngIf="state.cart && state.cart.items.length > 0">
+        Tienes <strong>{{ state.cart.items.length }}</strong>
+        {{ state.cart.items.length === 1 ? 'producto' : 'productos' }} en tu carrito.
+      </p>
+      <p class="cart-subtitle" *ngIf="!state.cart || state.cart.items.length === 0 && !state.loading">
+        Aún no has agregado productos. Ve al catálogo para comenzar.
+      </p>
+    </div>
+
+    <div class="cart-status" *ngIf="state.loading">
+      <span class="badge badge-loading"></span>
+      <span>Cargando carrito...</span>
+    </div>
+    <div class="cart-status cart-status--error" *ngIf="!state.loading && state.error">
+      <span class="badge badge-error"></span>
+      <span>{{ state.error }}</span>
+    </div>
+  </header>
+
+  <div class="cart-card" *ngIf="!state.loading && !state.error">
+    <!-- Carrito vacío -->
+    <div class="cart-empty" *ngIf="!state.cart || state.cart.items.length === 0">
+      <p>Tu carrito está vacío.</p>
+      <p class="cart-empty-hint">
+        Explora el catálogo y agrega productos para verlos aquí.
+      </p>
+    </div>
+
+    <!-- Carrito con productos -->
+    <div class="cart-content" *ngIf="state.cart && state.cart.items.length > 0">
+      <div class="cart-table-wrapper">
+        <table class="cart-table">
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th class="th-center">Cantidad</th>
+              <th class="th-right">Precio</th>
+              <th class="th-right">Subtotal</th>
+              <th class="th-center">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of state.cart.items">
+              <td class="cart-product-cell">
+                <div class="product-name">{{ item.name }}</div>
+                <div class="product-meta">
+                  ID: {{ item.productId }}
+                </div>
+              </td>
+
+              <td class="td-center">
+                <div class="quantity-control">
+                  <button
+                    type="button"
+                    class="btn-quantity"
+                    (click)="onDecrease(item.productId, item.quantity)"
+                    [disabled]="item.quantity <= 1"
+                  >
+                    −
+                  </button>
+                  <span class="quantity-value">{{ item.quantity }}</span>
+                  <button
+                    type="button"
+                    class="btn-quantity"
+                    (click)="onIncrease(item.productId, item.quantity)"
+                  >
+                    +
+                  </button>
+                </div>
+              </td>
+
+              <td class="td-right">
+                {{ item.price | currency: 'USD':'symbol':'1.2-2' }}
+              </td>
+
+              <td class="td-right">
+                {{ item.subtotal | currency: 'USD':'symbol':'1.2-2' }}
+              </td>
+
+              <td class="td-center">
+                <button
+                  type="button"
+                  class="btn-link btn-remove"
+                  (click)="onRemoveItem(item.productId)"
+                >
+                  Eliminar
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="cart-footer" *ngIf="state.cart">
+        <div class="cart-footer-left">
+          <button
+            type="button"
+            class="btn-secondary"
+            (click)="onClear()"
+          >
+            Vaciar carrito
+          </button>
+        </div>
+        <div class="cart-footer-right">
+          <div class="cart-total-label">Total:</div>
+          <div class="cart-total-value">
+            {{ state.cart.total | currency: 'USD':'symbol':'1.2-2' }}
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+</section>

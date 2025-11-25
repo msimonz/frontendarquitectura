@@ -1,0 +1,93 @@
+<section class="checkout-container" *ngIf="cartState$ | async as state">
+  <header class="checkout-header">
+    <div>
+      <h2>Checkout</h2>
+
+      <p
+        class="checkout-subtitle"
+        *ngIf="state.cart && state.cart.items.length > 0"
+      >
+        Estás a punto de confirmar tu compra de
+        <strong>{{ state.cart.items.length }}</strong>
+        {{ state.cart.items.length === 1 ? 'producto' : 'productos' }}.
+      </p>
+
+      <p
+        class="checkout-subtitle"
+        *ngIf="(!state.cart || state.cart.items.length === 0) && !state.loading"
+      >
+        Tu carrito está vacío. Ve al catálogo para agregar productos.
+      </p>
+    </div>
+
+    <div class="checkout-status" *ngIf="state.loading">
+      <span class="badge badge-loading"></span>
+      <span>Procesando información del carrito...</span>
+    </div>
+
+    <div
+      class="checkout-status checkout-status--error"
+      *ngIf="!state.loading && state.error"
+    >
+      <span class="badge badge-error"></span>
+      <span>{{ state.error }}</span>
+    </div>
+  </header>
+
+  <div class="checkout-card" *ngIf="!state.loading">
+    <!-- Carrito vacío -->
+    <ng-container
+      *ngIf="!state.cart || state.cart.items.length === 0; else checkoutContent"
+    >
+      <div class="checkout-empty">
+        <p>Tu carrito está vacío.</p>
+        <p class="checkout-empty-hint">
+          Regresa al catálogo y agrega productos para poder realizar tu compra.
+        </p>
+      </div>
+    </ng-container>
+
+    <!-- Contenido de checkout -->
+    <ng-template #checkoutContent>
+      <div class="checkout-summary" *ngIf="state.cart">
+        <h3>Resumen de la orden</h3>
+
+        <ul class="checkout-items">
+          <li *ngFor="let item of state.cart.items">
+            <div class="item-main">
+              <span class="item-name">{{ item.name }}</span>
+              <span class="item-qty">x{{ item.quantity }}</span>
+            </div>
+            <div class="item-sub">
+              <span class="item-price">
+                {{ item.price | currency: 'USD':'symbol':'1.2-2' }}
+                c/u
+              </span>
+              <span class="item-subtotal">
+                {{ item.subtotal | currency: 'USD':'symbol':'1.2-2' }}
+              </span>
+            </div>
+          </li>
+        </ul>
+
+        <div class="checkout-total-row">
+          <span class="checkout-total-label">Total a pagar</span>
+          <span class="checkout-total-value">
+            {{ state.cart.total | currency: 'USD':'symbol':'1.2-2' }}
+          </span>
+        </div>
+
+        <div class="checkout-actions">
+          <button
+            type="button"
+            class="btn-primary"
+            (click)="onCheckout()"
+            [disabled]="state.loading || !state.cart || state.cart.items.length === 0"
+          >
+            Confirmar compra
+          </button>
+        </div>
+      </div>
+    </ng-template>
+  </div>
+</section>
